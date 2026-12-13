@@ -6,6 +6,9 @@ snapshot, and must not overwrite a newer verified snapshot.
 """
 import importlib.util
 import json
+import os
+import shutil
+import subprocess
 from pathlib import Path
 import tempfile
 import unittest
@@ -114,6 +117,40 @@ class PointerPrGateTests(unittest.TestCase):
         self.assertIn('PR creation failed while the metadata change is still pending.', source)
         self.assertNotIn("actions/upload-artifact", source)
         self.assertNotIn("gh release create", source)
+
+
+    @unittest.skipUnless(os.name == "posix" and shutil.which("bash"), "requires POSIX Bash")
+    def test_workflow_shell_passes_pointer_arguments(self):
+        # Execute the real workflow function with network-free command doubles.
+        # bash -n alone accepts the doubled backslash that broke scheduled runs.
+        source = (ROOT / ".github/workflows/mtgjson-atomic-update.yml").read_text(encoding="utf-8")
+        function_body = source.split("          check_current_main() {\n", 1)[1].split("\n          }\n", 1)[0]
+        shell = """set -euo pipefail
+RUNNER_TEMP="$1"
+HAS_CURRENT="$2"
+git() {
+    case "$1" in
+        fetch) return 0 ;;
+        cat-file) [ "$HAS_CURRENT" = "yes" ] ;;
+        show) printf '%s\\n' '{}' ;;
+        *) return 99 ;;
+    esac
+}
+python() { printf '%s\\n' "$@"; }
+"""
+        shell += "\ncheck_current_main() {\n" + function_body + "\n}\ncheck_current_main\n"
+        for has_current in ("yes", "no"):
+            with self.subTest(has_current=has_current):
+                result = subprocess.run(
+                    ["bash", "-c", shell, "test", str(self.folder), has_current],
+                    text=True, capture_output=True, check=False,
+                )
+                self.assertEqual(result.returncode, 0, result.stderr)
+                expected = ["scripts/check_mtgjson_pointer_pr.py",
+                            "--proposed", "data/mtgjson_atomic_latest.json"]
+                if has_current == "yes":
+                    expected.extend(["--current-main", str(self.folder / "current-main-pointer.json")])
+                self.assertEqual(result.stdout.splitlines(), expected)
 
 
 if __name__ == "__main__":
