@@ -1,15 +1,15 @@
 {
-  "card_names": 35479,
+  "card_names": 35616,
   "checksum_url": "https://mtgjson.com/api/v5/AtomicCards.json.gz.sha256",
-  "compressed_bytes": 52106324,
+  "compressed_bytes": 52819598,
   "dataset": "AtomicCards.json.gz",
   "download_url": "https://mtgjson.com/api/v5/AtomicCards.json.gz",
   "download_url_is_mutable": true,
   "metadata_url": "https://mtgjson.com/api/v5/Meta.json",
   "notice": "Hash identifies a verified snapshot, not the future bytes at the mutable URL.",
   "schema_version": 1,
-  "sha256": "5ff3e5001c722a3f62f0decc162f9cfb0ade5bc6c8ac481ce3ef95d4fc8cf9f8",
+  "sha256": "03e1fda0863d3fb8fa615555c0eb70131e31a4b298a086194d0bda0b89d074ae",
   "source": "MTGJSON",
-  "verified_at_utc": "2026-11-07T14:12:30Z",
-  "version": "5.3.0+20261106"
+  "verified_at_utc": "2026-12-20T13:16:00Z",
+  "version": "5.3.0+20261219"
 }
